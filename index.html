@@ -101,12 +101,31 @@ footer{text-align:center;color:#64748b;padding:25px;font-size:12px}
   <p class="muted">Live simulation · Virtual money only</p>
 
   <label>Select market</label>
-  <select id="txMarket">
-    <option value="EUR/USD">EUR/USD · Forex</option>
-    <option value="GBP/USD">GBP/USD · Forex</option>
-    <option value="Volatility 50">Volatility 50 · Simulated</option>
-    <option value="Volatility 100">Volatility 100 · Simulated</option>
-  </select>
+  
+<select id="txMarket">
+  <optgroup label="Forex">
+    <option value="EUR/USD">EUR/USD</option>
+    <option value="GBP/USD">GBP/USD</option>
+    <option value="USD/JPY">USD/JPY</option>
+  </optgroup>
+
+  <optgroup label="Volatility Indices">
+    <option value="Volatility 10">Volatility 10 Index</option>
+    <option value="Volatility 25">Volatility 25 Index</option>
+    <option value="Volatility 50">Volatility 50 Index</option>
+    <option value="Volatility 75">Volatility 75 Index</option>
+    <option value="Volatility 100">Volatility 100 Index</option>
+  </optgroup>
+
+  <optgroup label="Volatility 1-second Indices">
+    <option value="Volatility 10 (1s)">Volatility 10 (1s)</option>
+    <option value="Volatility 25 (1s)">Volatility 25 (1s)</option>
+    <option value="Volatility 50 (1s)">Volatility 50 (1s)</option>
+    <option value="Volatility 75 (1s)">Volatility 75 (1s)</option>
+    <option value="Volatility 100 (1s)">Volatility 100 (1s)</option>
+  </optgroup>
+</select>
+
 
   <div style="background:#071321;border-radius:12px;padding:12px;margin-top:15px">
     <div style="display:flex;justify-content:space-between">
