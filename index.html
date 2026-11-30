@@ -340,6 +340,31 @@ function txDrawChart() {
   txCtx.arc(last.x, last.y, 4, 0, Math.PI * 2);
   txCtx.fillStyle = "#fbbf24";
   txCtx.fill();
+<section class="card" id="txDigitStrength">
+  <h2>TradeX Digit Strength</h2>
+  <p class="muted">Last-digit distribution · 0 to 9</p>
+
+  <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px">
+    <span class="muted">Market strength monitor</span>
+    <strong id="txSampleCount">0 observations</strong>
+  </div>
+
+  <div id="txDigitGrid"
+       style="display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin-top:15px">
+  </div>
+
+  <div style="background:#0b1628;padding:12px;border-radius:10px;margin-top:15px">
+    <p class="muted">Strongest observed digit</p>
+    <h2 id="txStrongDigit" style="color:#34d399">--</h2>
+    <p class="muted">Weakest observed digit</p>
+    <h2 id="txWeakDigit" style="color:#f87171">--</h2>
+  </div>
+
+  <p class="muted" id="txDigitNote">
+    Waiting for market observations.
+  </p>
+</section>
+
 }
 
 
