@@ -342,13 +342,166 @@ function txDrawChart() {
   txCtx.fill();
 }
 
-function txAnalyse() {
-  if (txHistory.length < 15) return;
 
+function txAnalyse() {
+  const prices = txHistory;
+  if (prices.length < 20) return;
+
+  const contract = document.getElementById("txContract").value;
+  const direction = document.getElementById("txDirection").value;
+  const digit = Number(document.getElementById("txDigit").value);
+  const market = document.getElementById("txMarket").value;
+
+  const isForex = market.includes("USD");
+  const decimals = isForex ? 5 : 2;
+
+  // Calculate price changes
   const changes = [];
-  for (let i = 1; i < txHistory.length; i++) {
-    changes.push(txHistory[i] - txHistory[i-1]);
+  for (let i = 1; i < prices.length; i++) {
+    changes.push(prices[i] - prices[i-1]);
   }
+
+  const recent = changes.slice(-30);
+  const gains = recent.filter(x => x > 0)
+    .reduce((a,b) => a+b, 0);
+  const losses = Math.abs(recent.filter(x => x < 0)
+    .reduce((a,b) => a+b, 0));
+
+  const rsi = losses === 0 ? 100 :
+    100 - (100 / (1 + gains / losses));
+
+  const average = prices.slice(-20)
+    .reduce((a,b) => a+b, 0) / 20;
+
+  const positive = recent.filter(x => x > 0).length;
+  const negative = recent.filter(x => x < 0).length;
+  const total = recent.length;
+
+  const upRate = positive / total * 100;
+  const downRate = negative / total * 100;
+
+  // Extract recent last digits from displayed prices
+  const digits = prices.slice(-50).map(p => {
+    const formatted = p.toFixed(decimals);
+    return Number(formatted.slice(-1));
+  });
+
+  const selectedDigit = digits[digits.length - 1];
+
+  const evenRate = digits.filter(d => d % 2 === 0).length
+    / digits.length * 100;
+
+  const oddRate = 100 - evenRate;
+
+  const aboveRate = digits.filter(d => d > digit).length
+    / digits.length * 100;
+
+  const belowRate = digits.filter(d => d < digit).length
+    / digits.length * 100;
+
+  const matchRate = digits.filter(d => d === digit).length
+    / digits.length * 100;
+
+  const differRate = 100 - matchRate;
+
+  // General market trend
+  let trend = "SIDEWAYS";
+  if (txPrice > average && upRate > downRate) trend = "BULLISH";
+  if (txPrice < average && downRate > upRate) trend = "BEARISH";
+
+  let observedRate = 0;
+  let explanation = "";
+  let signal = "WAIT";
+
+  // Analyse the actual selected contract
+  if (contract === "rise" || contract === "higher") {
+    observedRate = direction === "rise" ||
+      direction === "higher" ? upRate : downRate;
+
+    explanation = direction === "rise" ||
+      direction === "higher"
+      ? "Historical positive price changes: "
+      : "Historical negative price changes: ";
+
+    explanation += observedRate.toFixed(1) +
+      "% of the recent observations.";
+
+  } else if (contract === "over" || contract === "under") {
+    observedRate = direction === "over" ? aboveRate : belowRate;
+
+    explanation = "Last digit " +
+      (direction === "over" ? "above " : "below ") +
+      digit + ": " + observedRate.toFixed(1) +
+      "% of recent observations.";
+
+  } else if (contract === "matches" || contract === "differs") {
+    observedRate = direction === "matches" ?
+      matchRate : differRate;
+
+    explanation = "Last digit " +
+      (direction === "matches" ? "matching " : "different from ") +
+      digit + ": " + observedRate.toFixed(1) +
+      "% of recent observations.";
+
+  } else if (contract === "even" || contract === "odd") {
+    observedRate = direction === "even" ?
+      evenRate : oddRate;
+
+    explanation = "Historical " + direction +
+      " digit frequency: " + observedRate.toFixed(1) + "%.";
+  }
+
+  if (observedRate >= 65) {
+    signal = "Historical frequency is relatively high";
+  } else if (observedRate >= 50) {
+    signal = "Mixed historical frequency";
+  } else {
+    signal = "Historical frequency is relatively low";
+  }
+
+  document.getElementById("txTrend").textContent = trend;
+  document.getElementById("txRSI").textContent = rsi.toFixed(1);
+  document.getElementById("txMA").textContent =
+    average.toFixed(decimals);
+  document.getElementById("txMomentum").textContent =
+    upRate.toFixed(1) + "% up / " +
+    downRate.toFixed(1) + "% down";
+
+  document.getElementById("txSignal").textContent = signal;
+
+  document.getElementById("txExplanation").textContent =
+    "Selected: " + contract.toUpperCase() +
+    " / " + direction.toUpperCase() +
+    ". " + explanation +
+    " Current last digit: " + selectedDigit +
+    ". RSI: " + rsi.toFixed(1) + ".";
+
+  // Additional contract-specific report
+  let report = document.getElementById("txContractAnalysis");
+
+  if (!report) {
+    report = document.createElement("div");
+    report.id = "txContractAnalysis";
+    report.style.cssText =
+      "margin-top:15px;padding:13px;background:#142137;" +
+      "border-radius:10px;color:#e2e8f0;line-height:1.8;";
+
+    document.getElementById("txAI").appendChild(report);
+  }
+
+  report.innerHTML =
+    "<strong>Contract analysis</strong><br>" +
+    "Contract: " + contract.toUpperCase() + "<br>" +
+    "Prediction: " + direction.toUpperCase() + "<br>" +
+    "Selected digit: " + digit + "<br>" +
+    "Observed historical frequency: " +
+    observedRate.toFixed(1) + "%<br>" +
+    "Sample: " + digits.length + " digit observations<br>" +
+    "Current last digit: " + selectedDigit +
+    "<br><small>Historical frequency is not a probability guarantee. " +
+    "Prices are simulated and this is not a verified trading signal.</small>";
+}
+
 
   const recent = changes.slice(-14);
   const gains = recent.filter(x => x > 0)
