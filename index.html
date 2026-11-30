@@ -503,6 +503,10 @@ function txAnalyse() {
 }
 
 
+["txContract","txDirection","txDigit"].forEach(id => {
+  document.getElementById(id).addEventListener("change", txAnalyse);
+});
+
   const recent = changes.slice(-14);
   const gains = recent.filter(x => x > 0)
     .reduce((a,b) => a+b, 0);
