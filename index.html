@@ -96,6 +96,93 @@ footer{text-align:center;color:#64748b;padding:25px;font-size:12px}
     <div id="history" class="muted">No transactions yet.</div>
   </section>
 </main>
+<section class="card" id="optionsTerminal">
+  <h2>TradeX Options Terminal</h2>
+  <p class="muted">Live simulation · Virtual money only</p>
+
+  <label>Select market</label>
+  <select id="txMarket">
+    <option value="EUR/USD">EUR/USD · Forex</option>
+    <option value="GBP/USD">GBP/USD · Forex</option>
+    <option value="Volatility 50">Volatility 50 · Simulated</option>
+    <option value="Volatility 100">Volatility 100 · Simulated</option>
+  </select>
+
+  <div style="background:#071321;border-radius:12px;padding:12px;margin-top:15px">
+    <div style="display:flex;justify-content:space-between">
+      <span id="txAsset">EUR/USD</span>
+      <strong id="txPrice" style="color:#34d399">1.08500</strong>
+    </div>
+    <canvas id="txChart" height="260"
+      style="width:100%;height:260px;display:block">
+    </canvas>
+    <div class="muted">Moving price line and crosshair · Simulated feed</div>
+  </div>
+
+  <label>Contract type</label>
+  <select id="txContract">
+    <option value="rise">Rise / Fall</option>
+    <option value="higher">Higher / Lower</option>
+    <option value="over">Over / Under</option>
+    <option value="matches">Matches / Differs</option>
+    <option value="even">Even / Odd</option>
+  </select>
+
+  <label>Prediction</label>
+  <select id="txDirection">
+    <option value="rise">Rise</option>
+    <option value="fall">Fall</option>
+    <option value="higher">Higher</option>
+    <option value="lower">Lower</option>
+    <option value="over">Over</option>
+    <option value="under">Under</option>
+    <option value="matches">Matches</option>
+    <option value="differs">Differs</option>
+    <option value="even">Even</option>
+    <option value="odd">Odd</option>
+  </select>
+
+  <label>Prediction digit (0–9)</label>
+  <input type="number" id="txDigit" min="0" max="9" value="5">
+
+  <label>Contract duration (seconds)</label>
+  <select id="txDuration">
+    <option value="15">15 seconds</option>
+    <option value="30">30 seconds</option>
+    <option value="60">1 minute</option>
+  </select>
+
+  <label>Stake (USD)</label>
+  <input type="number" id="txStake" value="1" min="0.01" step="0.01">
+
+  <button onclick="txTrade()">Place demo trade</button>
+  <p id="txStatus" class="muted">Waiting for a demo trade.</p>
+</section>
+
+<section class="card" id="txAI">
+  <h2>TradeX AI Analysis</h2>
+  <p class="muted">Technical analysis assistant</p>
+
+  <div style="background:#0b1628;padding:15px;border-radius:10px">
+    <p class="muted">Market trend</p>
+    <h3 id="txTrend">Analysing...</h3>
+    <p>RSI: <strong id="txRSI">--</strong></p>
+    <p>Moving average: <strong id="txMA">--</strong></p>
+    <p>Price momentum: <strong id="txMomentum">--</strong></p>
+    <p>Signal: <strong id="txSignal">Waiting</strong></p>
+    <p class="muted" id="txExplanation">
+      Collecting simulated price data...
+    </p>
+  </div>
+
+  <button class="secondary" onclick="txAnalyse()">
+    Analyse market
+  </button>
+  <p class="muted">
+    Educational analysis, not guaranteed predictions or financial advice.
+  </p>
+</section>
+
 
 <footer>TradeX © 2026 · Demo version 1.0</footer>
 
