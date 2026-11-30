@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TradeX | Trading Platform</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#0b1220;color:#f1f5f9;font-family:Arial,sans-serif}
+header{padding:20px;background:#111c2e;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:25px;font-weight:bold;color:#34d399}
+.tag{font-size:11px;background:#173d35;color:#6ee7b7;padding:7px 10px;border-radius:20px}
+main{max-width:1050px;margin:auto;padding:20px}
+h1{font-size:27px;margin-bottom:5px}
+.muted{color:#94a3b8;font-size:13px}
+.card{background:#142137;border:1px solid #263750;border-radius:14px;padding:18px;margin:15px 0}
+.balance{font-size:34px;color:#34d399;font-weight:bold;margin:12px 0}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+label{display:block;margin:14px 0 7px;font-size:13px;color:#cbd5e1}
+input,select{width:100%;padding:13px;background:#0b1628;border:1px solid #34445d;color:white;border-radius:8px;font-size:15px}
+button{border:0;padding:13px;border-radius:8px;background:#10b981;color:#06251c;font-weight:bold;cursor:pointer;width:100%;margin-top:12px}
+button.secondary{background:#263750;color:white}
+button.sell{background:#f87171;color:#3b0909}
+.actions{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.notice{background:#302a17;color:#fcd34d;padding:12px;border-radius:9px;font-size:12px;line-height:1.6}
+.transaction{padding:12px 0;border-bottom:1px solid #263750;font-size:13px}
+footer{text-align:center;color:#64748b;padding:25px;font-size:12px}
+@media(max-width:550px){main{padding:13px}.grid{grid-template-columns:1fr}.balance{font-size:29px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">TradeX.</div>
+  <div class="tag">DEMO PLATFORM</div>
+</header>
+
+<main>
+  <h1>Welcome to TradeX</h1>
+  <p class="muted">Your trading dashboard</p>
+
+  <div class="notice">
+    DEMO MODE: This website uses virtual money only.
+    No real deposits or withdrawals are processed.
+  </div>
+
+  <section class="card">
+    <p class="muted">Demo wallet balance</p>
+    <div class="balance" id="balance">$1,000.00</div>
+    <div class="actions">
+      <button onclick="showSection('deposit')">Deposit</button>
+      <button class="secondary" onclick="showSection('withdraw')">Withdraw</button>
+    </div>
+  </section>
+
+  <section class="card" id="deposit">
+    <h3>Deposit funds</h3>
+    <p class="muted">Minimum $1 · Maximum $5,000</p>
+    <label>Amount (USD)</label>
+    <input id="depositAmount" type="number" min="1" max="5000" step="0.01" placeholder="Enter amount">
+    <label>Payment method</label>
+    <select id="depositMethod">
+      <option>M-Pesa</option>
+      <option>Bank transfer</option>
+      <option>USDT / Crypto</option>
+    </select>
+    <button onclick="demoDeposit()">Test demo deposit</button>
+  </section>
+
+  <section class="card" id="withdraw">
+    <h3>Withdraw funds</h3>
+    <p class="muted">Demo withdrawal request</p>
+    <label>Amount (USD)</label>
+    <input id="withdrawAmount" type="number" min="1" step="0.01" placeholder="Enter amount">
+    <label>Withdrawal method</label>
+    <select id="withdrawMethod">
+      <option>M-Pesa</option>
+      <option>Bank transfer</option>
+      <option>USDT / Crypto</option>
+    </select>
+    <button class="secondary" onclick="demoWithdraw()">Test withdrawal</button>
+  </section>
+
+  <section class="card">
+    <h3>Markets</h3>
+    <div class="grid">
+      <div><b>EUR/USD</b><p class="muted">Forex market</p></div>
+      <div><b>BTC/USD</b><p class="muted">Crypto market</p></div>
+      <div><b>GBP/USD</b><p class="muted">Forex market</p></div>
+      <div><b>ETH/USD</b><p class="muted">Crypto market</p></div>
+    </div>
+    <p class="muted">Market prices will be connected in a later version.</p>
+  </section>
+
+  <section class="card">
+    <h3>Transaction history</h3>
+    <div id="history" class="muted">No transactions yet.</div>
+  </section>
+</main>
+
+<footer>TradeX © 2026 · Demo version 1.0</footer>
+
+<script>
+let balance = 1000;
+
+function updateBalance(){
+  document.getElementById("balance").textContent =
+    "$" + balance.toLocaleString("en-US",{
+      minimumFractionDigits:2,
+      maximumFractionDigits:2
+    });
+}
+
+function addHistory(type,amount,method){
+  const history=document.getElementById("history");
+  if(history.textContent==="No transactions yet.")
+    history.innerHTML="";
+  const item=document.createElement("div");
+  item.className="transaction";
+  item.textContent=type+" · $"+amount.toFixed(2)+" · "+method+" · DEMO";
+  history.prepend(item);
+}
+
+function demoDeposit(){
+  const amount=Number(document.getElementById("depositAmount").value);
+  const method=document.getElementById("depositMethod").value;
+  if(!Number.isFinite(amount)||amount<1||amount>5000){
+    alert("Enter an amount between $1 and $5,000.");
+    return;
+  }
+  balance+=amount;
+  updateBalance();
+  addHistory("Demo deposit",amount,method);
+  document.getElementById("depositAmount").value="";
+  alert("Demo deposit successful. No real money was received.");
+}
+
+function demoWithdraw(){
+  const amount=Number(document.getElementById("withdrawAmount").value);
+  const method=document.getElementById("withdrawMethod").value;
+  if(!Number.isFinite(amount)||amount<=0||amount>balance){
+    alert("Enter a valid amount within your demo balance.");
+    return;
+  }
+  balance-=amount;
+  updateBalance();
+  addHistory("Demo withdrawal",amount,method);
+  document.getElementById("withdrawAmount").value="";
+  alert("Demo withdrawal recorded. No real money was transferred.");
+}
+
+function showSection(id){
+  document.getElementById(id).scrollIntoView({behavior:"smooth"});
+}
+</script>
+</body>
+</html>
