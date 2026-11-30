@@ -238,6 +238,227 @@ function demoWithdraw(){
 function showSection(id){
   document.getElementById(id).scrollIntoView({behavior:"smooth"});
 }
+// TRADEX TERMINAL ENGINE
+let txPrice = 1.08500;
+let txHistory = Array(40).fill(txPrice);
+let txBusy = false;
+let txTick = 0;
+
+const txCanvas = document.getElementById("txChart");
+const txCtx = txCanvas.getContext("2d");
+
+function txResetMarket() {
+  const market = document.getElementById("txMarket").value;
+  document.getElementById("txAsset").textContent = market;
+
+  txPrice = market === "EUR/USD" ? 1.085 :
+            market === "GBP/USD" ? 1.270 : 1000;
+
+  txHistory = Array(40).fill(txPrice);
+  txAnalyse();
+}
+
+document.getElementById("txMarket").addEventListener(
+  "change", txResetMarket
+);
+
+function txTickMarket() {
+  const market = document.getElementById("txMarket").value;
+  const volatility = market.includes("USD") ? 0.0003 : 2;
+
+  txPrice += (Math.random() - 0.49) * volatility;
+  txHistory.push(txPrice);
+  if (txHistory.length > 60) txHistory.shift();
+
+  document.getElementById("txPrice").textContent =
+    txPrice.toFixed(market.includes("USD") ? 5 : 2);
+
+  txDrawChart();
+  txTick++;
+
+  if (txTick % 5 === 0) txAnalyse();
+}
+
+function txDrawChart() {
+  const w = txCanvas.clientWidth;
+  const h = 260;
+  const dpr = window.devicePixelRatio || 1;
+
+  txCanvas.width = w * dpr;
+  txCanvas.height = h * dpr;
+  txCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  txCtx.clearRect(0, 0, w, h);
+
+  const min = Math.min(...txHistory);
+  const max = Math.max(...txHistory);
+  const range = max - min || 0.001;
+
+  txCtx.strokeStyle = "#263750";
+  txCtx.lineWidth = 1;
+
+  for (let i = 1; i < 4; i++) {
+    txCtx.beginPath();
+    txCtx.moveTo(0, h * i / 4);
+    txCtx.lineTo(w, h * i / 4);
+    txCtx.stroke();
+  }
+
+  const points = txHistory.map((p, i) => ({
+    x: i * w / (txHistory.length - 1),
+    y: h - 15 - ((p - min) / range) * (h - 30)
+  }));
+
+  txCtx.beginPath();
+  points.forEach((p, i) => {
+    if (i === 0) txCtx.moveTo(p.x, p.y);
+    else txCtx.lineTo(p.x, p.y);
+  });
+
+  txCtx.strokeStyle = "#34d399";
+  txCtx.lineWidth = 2;
+  txCtx.stroke();
+
+  const last = points[points.length - 1];
+
+  // Moving horizontal price line
+  txCtx.setLineDash([5, 5]);
+  txCtx.beginPath();
+  txCtx.moveTo(0, last.y);
+  txCtx.lineTo(w, last.y);
+  txCtx.strokeStyle = "#34d399";
+  txCtx.stroke();
+
+  // Moving vertical crosshair
+  txCtx.beginPath();
+  txCtx.moveTo(last.x, 0);
+  txCtx.lineTo(last.x, h);
+  txCtx.strokeStyle = "#fbbf24";
+  txCtx.stroke();
+  txCtx.setLineDash([]);
+
+  txCtx.beginPath();
+  txCtx.arc(last.x, last.y, 4, 0, Math.PI * 2);
+  txCtx.fillStyle = "#fbbf24";
+  txCtx.fill();
+}
+
+function txAnalyse() {
+  if (txHistory.length < 15) return;
+
+  const changes = [];
+  for (let i = 1; i < txHistory.length; i++) {
+    changes.push(txHistory[i] - txHistory[i-1]);
+  }
+
+  const recent = changes.slice(-14);
+  const gains = recent.filter(x => x > 0)
+    .reduce((a,b) => a+b, 0);
+  const losses = Math.abs(recent.filter(x => x < 0)
+    .reduce((a,b) => a+b, 0));
+
+  const rsi = losses === 0 ? 100 :
+    100 - (100 / (1 + gains / losses));
+
+  const average = txHistory.slice(-20)
+    .reduce((a,b) => a+b, 0) / 20;
+
+  const momentum = txHistory.at(-1) - txHistory.at(-6);
+
+  let trend = "SIDEWAYS";
+  let signal = "WAIT";
+  if (txPrice > average && momentum > 0) {
+    trend = "BULLISH";
+    signal = rsi > 70 ? "WAIT: RSI high" : "Bullish setup";
+  } else if (txPrice < average && momentum < 0) {
+    trend = "BEARISH";
+    signal = rsi < 30 ? "WAIT: RSI low" : "Bearish setup";
+  }
+
+  document.getElementById("txTrend").textContent = trend;
+  document.getElementById("txRSI").textContent = rsi.toFixed(1);
+  document.getElementById("txMA").textContent =
+    average.toFixed(txPrice < 10 ? 5 : 2);
+  document.getElementById("txMomentum").textContent =
+    momentum > 0 ? "Positive" :
+    momentum < 0 ? "Negative" : "Neutral";
+  document.getElementById("txSignal").textContent = signal;
+  document.getElementById("txExplanation").textContent =
+    "Rule-based analysis of simulated prices. Not a prediction guarantee.";
+}
+
+function txTrade() {
+  if (txBusy) {
+    alert("Wait for the current demo contract to finish.");
+    return;
+  }
+
+  const stake = Number(document.getElementById("txStake").value);
+  const duration = Number(document.getElementById("txDuration").value);
+  const contract = document.getElementById("txContract").value;
+  const direction = document.getElementById("txDirection").value;
+  const digit = Number(document.getElementById("txDigit").value);
+
+  if (!Number.isFinite(stake) || stake <= 0 || stake > balance) {
+    alert("Enter a valid stake within your demo balance.");
+    return;
+  }
+
+  if (!Number.isInteger(digit) || digit < 0 || digit > 9) {
+    alert("Choose a digit between 0 and 9.");
+    return;
+  }
+
+  const start = txPrice;
+  const startDigit = Math.floor(Math.random() * 10);
+  balance -= stake;
+  updateBalance();
+  txBusy = true;
+
+  document.getElementById("txStatus").textContent =
+    "Demo contract running: " + duration + " seconds...";
+
+  setTimeout(() => {
+    const end = txPrice;
+    const endDigit = Math.floor(Math.random() * 10);
+    let won = false;
+
+    if (contract === "rise")
+      won = direction === "rise" ? end > start : end < start;
+    else if (contract === "higher")
+      won = direction === "higher" ? end > start : end < start;
+    else if (contract === "over")
+      won = direction === "over" ? endDigit > digit : endDigit < digit;
+    else if (contract === "matches")
+      won = direction === "matches" ?
+        endDigit === digit : endDigit !== digit;
+    else if (contract === "even")
+      won = direction === "even" ?
+        endDigit % 2 === 0 : endDigit % 2 !== 0;
+
+    const payout = won ? stake * 1.8 : 0;
+    balance += payout;
+    updateBalance();
+
+    document.getElementById("txStatus").textContent =
+      (won ? "DEMO WIN" : "DEMO LOSS") +
+      " | Result digit: " + endDigit +
+      " | Payout: $" + payout.toFixed(2);
+
+    addHistory(
+      won ? "Demo options win" : "Demo options loss",
+      won ? payout : stake,
+      contract + " / " + direction
+    );
+
+    txBusy = false;
+  }, duration * 1000);
+}
+
+window.addEventListener("resize", txDrawChart);
+
+txResetMarket();
+setInterval(txTickMarket, 1000);
+
 </script>
 </body>
 </html>
